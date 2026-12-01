@@ -4,17 +4,15 @@ buildscript {
         mavenLocal()
     }
     dependencies {
-        classpath 'net.yadaframework:yadatools:0.7.8.1'
+        classpath 'net.yadaframework:yadatools:0.8.0'
         // For local development:
-        // classpath files('../../yadaframework/YadaTools/build/libs/YadaTools-0.7.8.1.jar')
+        // classpath files('../../yadaframework/YadaTools/build/libs/YadaTools-0.8.0.jar')
     }
 }
 
 plugins {
     id 'application' // for the "run" task
-	id 'org.hidetake.ssh' version '2.10.1'
-	id 'com.meiuwa.gradle.sass' version "1.0.0"	// Only when using SASS !!! v2.0.0 may not work
-	id("com.github.node-gradle.node") version "3.5.1"
+	id 'org.hidetake.ssh' version '2.12.0'
 }
 
 ext.acronym = 'abc' // CHANGE THIS !!!
@@ -28,45 +26,33 @@ apply plugin: 'org.hidetake.ssh'        // https://gradle-ssh-plugin.github.io
 // In such case, fix the settings.gradle file too
 def YadaWebLib = "$projectDir/../../yadaframework/YadaWeb";
 def YadaWebCmsLib = "$projectDir/../../yadaframework/YadaWebCMS";
+apply from: "$projectDir/../../yadaframework/YadaTools/scripts/dart-sass.gradle" // Only when using SASS !!!
 
 if (!project.hasProperty('env')) {
 	ext.env="envUnset"
 }
 
-sassCompile {
-    source = project.files(fileTree("src/main/webapp/res/css"), fileTree("$YadaWebLib/src/main/resources/net/yadaframework/views/yada/css"), fileTree("$YadaWebCmsLib/src/main/resources/net/yadaframework/views/yada/css")) 
-    include("**/*.sass", "**/*.scss", "**/*.css")
-    exclude("**/*.min.*", "**/_*.sass", "**/_*.scss")
-    output = file("src/main/webapp/res/css")
-}
-
-def sassOsName = System.getProperty('os.name', 'unknown').toLowerCase(Locale.ROOT)
-def sassArchName = System.getProperty('os.arch', 'unknown').toLowerCase(Locale.ROOT)
-def sassPlatformKey
-if (sassOsName.contains('win')) {
-	sassPlatformKey = 'windows'
-} else if (sassOsName.contains('mac') || sassOsName.contains('darwin')) {
-	sassPlatformKey = 'macos'
-} else if (sassOsName.contains('linux')) {
-	sassPlatformKey = 'linux'
-} else {
-	sassPlatformKey = sassOsName.replaceAll(/[^a-z0-9]+/, '-')
-}
-// One Dart Sass download per platform, so that Windows (Eclipse) and WSL/Linux builds don't overwrite each other
-def sassDownloadDir = "$rootDir/.sass-${sassPlatformKey}-${sassArchName.replaceAll(/[^a-z0-9]+/, '-')}"
+// The complete source tree, partials (_*.scss/_*.sass) included: they are task inputs but never compiler entry points
+def sassSourceTree = project.files(
+	fileTree("src/main/webapp/res/css") { include("**/*.sass", "**/*.scss", "**/*.css"); exclude("**/*.min.*") },
+	fileTree("$YadaWebLib/src/main/resources/net/yadaframework/views/yada/css") { include("**/*.sass", "**/*.scss", "**/*.css"); exclude("**/*.min.*") },
+	fileTree("$YadaWebCmsLib/src/main/resources/net/yadaframework/views/yada/css") { include("**/*.sass", "**/*.scss", "**/*.css"); exclude("**/*.min.*") })
+configureDartSass(sources: sassSourceTree, outputDir: file("src/main/webapp/res/css"))
+// Generated CSS lives under src/main/webapp, so packaging must build it first
+war.dependsOn 'sassCompile'
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_21
-    targetCompatibility = JavaVersion.VERSION_21
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
+		languageVersion = JavaLanguageVersion.of(25)
 	}
 }
 
 eclipse {
     jdt {
-	    sourceCompatibility = JavaVersion.VERSION_21
-	    targetCompatibility = JavaVersion.VERSION_21
+	    sourceCompatibility = JavaVersion.VERSION_25
+	    targetCompatibility = JavaVersion.VERSION_25
         // https://stackoverflow.com/a/35302104/587641
         file {
                 File dir = file('.settings')
@@ -169,12 +155,3 @@ task dbSchema(dependsOn: [classes], type: JavaExec) {
         delete layout.buildDirectory.dir('classes/java/main/META-INF')
     }
 }
-
-sass {
-	properties = "$rootDir/sass.properties"
-    download {
-		version = "1.58.2"
-		output = sassDownloadDir
-    }
-}
-

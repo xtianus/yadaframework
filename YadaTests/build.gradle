@@ -18,20 +18,23 @@ version = yada_version
 // Test-only dependency versions. Framework library versions come from the framework projects.
 ext {
 	junitBomVersion = '6.1.3'
-	mockitoVersion = '5.24.0'
+	mockitoVersion = '5.25.0'
 	springTestVersion = '6.2.19'
 	// Same version as the Spring Security of YadaWebSecurity
 	springSecurityTestVersion = '6.5.11'
-	tomcatVersion = '11.0.27'
+	tomcatVersion = '11.0.29'
 	servletApiVersion = '6.1.0'
 	mariaDB4jVersion = '3.3.1'
-	playwrightVersion = '1.63.0'
-	jacocoVersion = '0.8.15'
+	playwrightVersion = '1.65.1'
+	jacocoVersion = '0.8.16'
 }
 
 java {
 	sourceCompatibility = JavaVersion.valueOf("VERSION_${java_version}")
 	targetCompatibility = JavaVersion.valueOf("VERSION_${java_version}")
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(java_version)
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -86,9 +89,14 @@ configurations {
 		canBeResolved = true
 		canBeConsumed = false
 	}
+	// The mockito-core jar alone, passed to every test JVM as -javaagent instead of relying on dynamic self-attachment
+	mockitoAgent {
+		canBeResolved = true
+		canBeConsumed = false
+	}
 	// The unit suite compiles against the harness (e.g. path resolution of the Tomcat fixture) without starting it
 	testImplementation.extendsFrom harnessImplementation
-	all*.exclude group: 'commons-logging', module: 'commons-logging'
+	configureEach { exclude group: 'commons-logging', module: 'commons-logging' }
 }
 
 dependencyLocking {
@@ -101,6 +109,9 @@ dependencies {
 	testCommon 'org.junit.platform:junit-platform-launcher'
 	testCommon "org.mockito:mockito-core:${mockitoVersion}"
 	testCommon "org.mockito:mockito-junit-jupiter:${mockitoVersion}"
+	mockitoAgent("org.mockito:mockito-core:${mockitoVersion}") {
+		transitive = false
+	}
 
 	// The application under test
 	implementation project(':YadaWeb'), project(':YadaWebSecurity'), project(':YadaWebCMS'), project(':YadaWebCommerce')
@@ -139,11 +150,13 @@ dependencies {
  */
 def failWhenNoTestsDiscovered = { Test testTask ->
 	def executedTests = 0L
-	testTask.afterSuite { descriptor, result ->
-		if (descriptor.parent == null) {
-			executedTests = result.testCount
+	testTask.addTestListener([
+		afterSuite: { descriptor, result ->
+			if (descriptor.parent == null) {
+				executedTests = result.testCount
+			}
 		}
-	}
+	] as TestListener)
 	testTask.doLast {
 		boolean filtered = !testTask.filter.includePatterns.isEmpty() || !testTask.filter.commandLineIncludePatterns.isEmpty()
 		if (executedTests == 0 && !filtered) {
@@ -154,12 +167,35 @@ def failWhenNoTestsDiscovered = { Test testTask ->
 
 def configureSuite = { Test testTask ->
 	testTask.useJUnitPlatform()
+	// Suites run on the project toolchain unless a different runtime is requested:
+	// -PtestRuntimeVersion=25 runs the tests on JDK 25 while java_version is still 21
+	def testRuntimeVersion = project.findProperty('testRuntimeVersion') ?: java_version
+	testTask.javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(testRuntimeVersion.toInteger())
+	}
 	testTask.testLogging {
 		events "passed", "skipped", "failed"
-		exceptionFormat "full"
+		exceptionFormat = 'full'
 	}
 	testTask.systemProperty 'yts.buildDir', layout.buildDirectory.get().asFile.absolutePath
 	testTask.systemProperty 'yts.projectDir', projectDir.absolutePath
+	// Run folders can live outside the build directory, e.g. on the Linux filesystem in WSL: -PyadaTestRunDir=/home/you/yts-runs or in ~/.gradle/gradle.properties.
+	// Never inside the system temporary directory (/tmp): MariaDB4j deletes database files in there, so TestRun refuses it
+	if (project.hasProperty('yadaTestRunDir')) {
+		testTask.systemProperty 'yadaTestRunDir', project.property('yadaTestRunDir')
+	}
+	// Mockito as an explicit java agent: no Byte Buddy dynamic self-attachment warning on recent JDKs
+	def mockitoAgentFiles = configurations.mockitoAgent
+	testTask.jvmArgumentProviders.add(new CommandLineArgumentProvider() {
+		@Classpath
+		FileCollection getMockitoAgent() {
+			return mockitoAgentFiles
+		}
+		@Override
+		Iterable<String> asArguments() {
+			return Collections.singletonList("-javaagent:${mockitoAgentFiles.singleFile.absolutePath}".toString())
+		}
+	})
 	failWhenNoTestsDiscovered(testTask)
 }
 
@@ -167,10 +203,12 @@ test {
 	configureSuite(it)
 }
 
-// Stateful suites run serially in one fork, without JUnit parallel execution
+// Stateful suites run serially in one fork, without JUnit parallel execution.
+// Parallel JVMs are safe because every run has its own ports, folders, database server and schema:
+// use -PyadaTestForks=3 (or yadaTestForks in ~/.gradle/gradle.properties) to run classes in that many JVMs
 def configureStatefulSuite = { Test testTask ->
 	configureSuite(testTask)
-	testTask.maxParallelForks = 1
+	testTask.maxParallelForks = (project.findProperty('yadaTestForks') ?: '1').toInteger()
 	testTask.forkEvery = 0
 	testTask.systemProperty 'junit.jupiter.execution.parallel.enabled', 'false'
 }

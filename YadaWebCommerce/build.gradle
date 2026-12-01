@@ -21,9 +21,9 @@ if (!project.hasProperty('repoPath')) {
 java {
     sourceCompatibility = JavaVersion.valueOf("VERSION_${java_version}")
     targetCompatibility = JavaVersion.valueOf("VERSION_${java_version}")
-	// toolchain {
-	// 	languageVersion = JavaLanguageVersion.of(java_version)
-	// }
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(java_version)
+	}
 	// https://docs.gradle.org/6.0/userguide/java_plugin.html#sec:java-extension
 	withSourcesJar()
     withJavadocJar() // https://stackoverflow.com/a/75710366/587641
@@ -64,8 +64,9 @@ jar {
 
 // Set the yada version in the properties file
 processResources {
-	doLast {
-		ant.replace(file: "${sourceSets.main.output.resourcesDir}/net.yadaframework.yadawebcommerce.properties", token: '@YADA_VERSION@', value: version)
+	inputs.property('yadaVersion', version.toString())
+	filesMatching('net.yadaframework.yadawebcommerce.properties') {
+		filter { line -> line.replace('@YADA_VERSION@', version.toString()) }
 	}
 }
 
@@ -131,7 +132,7 @@ publishing {
     repositories {
     	// Creates task publishYadaWebCommerceLibraryPublicationToPublicRepoRepository
         maven {
-        	name "PublicRepo"
+        	name = "PublicRepo"
             def snapshotsRepoUrl = "https://oss.sonatype.org/content/repositories/snapshots/"
             def releasesRepoUrl = "https://oss.sonatype.org/service/local/staging/deploy/maven2/"
 			url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
@@ -142,7 +143,7 @@ publishing {
         }
          // Creates task publishYadaWebCommerceLibraryPublicationToLocalRepoRepository
         maven {
-        	name "LocalRepo"
+        	name = "LocalRepo"
         	// repoPath must be passed when invoking gradle using -P
         	url = "file://${repoPath}"
     	}    

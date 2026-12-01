@@ -18,9 +18,9 @@ if (!project.hasProperty('repoPath')) {
 java {
 	sourceCompatibility = JavaVersion.valueOf("VERSION_${java_version}")
 	targetCompatibility = JavaVersion.valueOf("VERSION_${java_version}")
-	// toolchain {
-	// 	languageVersion = JavaLanguageVersion.of(java_version)
-	// }
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(java_version)
+	}
 	// https://docs.gradle.org/6.0/userguide/java_plugin.html#sec:java-extension
 	withSourcesJar()
 	withJavadocJar() // https://stackoverflow.com/a/75710366/587641
@@ -42,10 +42,10 @@ repositories {
 dependencies {
 	implementation project(':YadaWeb')
 	implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'
-	implementation 'com.google.code.gson:gson:2.14.0'
+	implementation 'com.google.code.gson:gson:2.15.0'
 	// These are compile only because in the future there may be other providers to choose from in the application	
-	compileOnly 'software.amazon.awssdk:bedrock:2.55.14'
-	compileOnly 'software.amazon.awssdk:bedrockruntime:2.55.14'
+	compileOnly 'software.amazon.awssdk:bedrock:2.59.14'
+	compileOnly 'software.amazon.awssdk:bedrockruntime:2.59.14'
 
 	// Tests live in the YadaTests project
 }
@@ -59,8 +59,9 @@ jar {
 
 // Set the yada version in the properties file
 processResources {
-	doLast {
-		ant.replace(file: "${sourceSets.main.output.resourcesDir}/net.yadaframework.yadaai.properties", token: '@YADA_VERSION@', value: version)
+	inputs.property('yadaVersion', version.toString())
+	filesMatching('net.yadaframework.yadaai.properties') {
+		filter { line -> line.replace('@YADA_VERSION@', version.toString()) }
 	}
 }
 
