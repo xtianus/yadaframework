@@ -122,7 +122,7 @@ window.onscroll = function() {
 <div id="header">
 <h1>Getting Started</h1>
 <div class="details">
-<span id="revnumber">version 0.7.9</span>
+<span id="revnumber">version 0.8.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -204,19 +204,20 @@ and a working copy of either <a href="https://code.visualstudio.com/">Visual Stu
 <div class="sect2">
 <h3 id="_java_sdk">Java SDK</h3>
 <div class="paragraph">
-<p>The more robust way to install Java is to download and uncompress the zip archive of the needed SDK in some folder like <code>C:\Local\Javas\jdk-21.0.8</code> and
-make a symbolic link to it with a generic name, like <code>C:\Local\jdk21</code>.</p>
+<p>The more robust way to install Java is to download and uncompress the zip archive of the needed SDK in some folder like <code>C:\Local\Javas\jdk-25.0.1</code> and
+make a symbolic link to it with a generic name, like <code>C:\Local\jdk25</code>.</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-dos hljs" data-lang="dos">mklink /D /J C:\Local\jdk21 C:\Local\Javas\jdk-21.0.8</code></pre>
+<pre class="highlightjs highlight"><code class="language-dos hljs" data-lang="dos">mklink /D /J C:\Local\jdk25 C:\Local\Javas\jdk-25.0.1</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>Now you can refer to <code>C:\Local\jdk21</code> in your scripts and when you update the java (minor) version you just change the link, not the scripts.</p>
+<p>Now you can refer to <code>C:\Local\jdk25</code> in your scripts and when you update the java (minor) version you just change the link, not the scripts.</p>
 </div>
 <div class="paragraph">
-<p>Currently the Yada Framework source is <strong>tested with Java 21</strong>. Running on an untested version might give weird errors.</p>
+<p>Currently the Yada Framework source is <strong>tested with Java 25</strong>. Running on an untested version might give weird errors.
+Since version 0.8.0 the framework classes are compiled for Java 25, so applications using it must be built and run on Java 25 or newer.</p>
 </div>
 </div>
 <div class="sect2">
@@ -445,7 +446,8 @@ and is handy when you plan to work on the YadaWeb sources to fix and improve the
 <p>More information on the wtp syntax <a href="https://docs.gradle.org/current/dsl/org.gradle.plugins.ide.eclipse.model.EclipseWtpComponent.html" target="_blank" rel="noopener">here</a> and <a href="https://docs.gradle.org/current/dsl/org.gradle.plugins.ide.eclipse.model.EclipseWtpFacet.html" target="_blank" rel="noopener">here</a>.</p>
 </div>
 <div class="paragraph">
-<p>Copy the <code>/YadaTools/scripts/sass.properties</code> file into the project folder.</p>
+<p>The template applies <code>/YadaTools/scripts/dart-sass.gradle</code>, which downloads the pinned Dart Sass automatically into an
+OS-specific <code>.sass-&lt;platform&gt;-&lt;arch&gt;</code> folder (git-ignored), so no Sass installation or properties file is needed.</p>
 </div>
 </div>
 </div>
@@ -860,8 +862,8 @@ and be sure that there are no ghost Tomcat processes running. In extreme cases, 
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 0.7.9<br>
-Last updated 2026-11-24 18:50:36 +0100
+Version 0.8.0<br>
+Last updated 2026-12-01 18:28:59 +0100
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>
