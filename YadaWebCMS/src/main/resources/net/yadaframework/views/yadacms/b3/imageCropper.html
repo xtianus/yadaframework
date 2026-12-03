@@ -14,9 +14,13 @@ Message keys:
 - yada.crop.legendPdfKey
 - yada.crop.cropSubmit
 
-Example:
-<div th:replace="~{/yadacms/b3/imageCropper::component(cropQueue=${@yadaSession.cropQueue})}"></div>
-<div th:replace="~{/yadacms/b3/imageCropper::component(cropQueue=${@mySession.cropQueue})}"></div>
+Example (the bean reference must be evaluated in a th:with, because fragment parameters are restricted on Thymeleaf 3.1.4+):
+<th:block th:with="cropQueue=${@yadaSession.cropQueue}">
+	<div th:replace="~{/yadacms/b3/imageCropper::component(cropQueue=${cropQueue})}"></div>
+</th:block>
+<th:block th:with="cropQueue=${@mySession.cropQueue}">
+	<div th:replace="~{/yadacms/b3/imageCropper::component(cropQueue=${cropQueue})}"></div>
+</th:block>
 
 */-->
 <body>

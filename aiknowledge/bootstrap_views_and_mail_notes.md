@@ -12,7 +12,7 @@ The Bootstrap version of a Yada view is carried by the **folder** and never by t
 
 Views that are not version-specific stay at the top level: `ajax*.html`, `dataTable.html`, `dataTableCrud.html`,
 `empty.html`, `httpError.html`, `messagesProperties.html`. `feedbackMessages.html` is also unversioned because it
-switches its dismiss button on `${@config.bootstrapVersion}` inside the template.
+switches its dismiss button on `${config.bootstrapVersion}` inside the template.
 
 Resolve a versioned view name at runtime rather than hardcoding a folder:
 
@@ -20,7 +20,7 @@ Resolve a versioned view name at runtime rather than hardcoding a folder:
   `CONFIRM`, `AJAX_NOTIFY` and `MODAL_GENERIC`, which hold a view *name*, not a path.
 - `YadaConfiguration.getBootstrapFormView(name)` → `/yada/form/b<N>/<name>`; `YadaWebUtil.getFormFragment(name)`
   delegates to it and is the form used from html:
-  `th:replace="~{${@yadaWebUtil.getFormFragment('text')} :: field(...)}"`.
+  `th:replace="~{${yadaWebUtil.getFormFragment('text')} :: field(...)}"`.
   Not every form fragment exists in every folder, and the resolver does not fall back: `b3` has all eleven (`boolean`, `checklist`, `enum`, `fileUpload`, `list`, `list-objects`, `list-values`, `password`, `radio-values`, `range`, `text`), `b5` lacks `password`, `list-objects` and `list-values`, `b4` also lacks `enum` and `range`. A missing one must be referenced by its fixed `/yada/form/b3/<name>` path or copied into the application.
 - `YadaWebUtil.getModalConfirmViewName()`, `YadaWebUtil.getModalGenericViewName()` and `YadaConfiguration.getNotifyModalView()` return already-resolved names.
   `getNotifyModalView()` still honours `config/paths/notificationModalView` when set.
@@ -104,3 +104,33 @@ therefore checks both.
 `yada.dataTableCrud` lives in `yada.datatablesLegacy.js` and drives the unversioned `views/yada/dataTableCrud.html`
 (fragment name `fragment`). The newer `yada.datatables.js` has a different API and does not define it, so an
 application using the legacy API must load `yada.datatablesLegacy.js`.
+
+## Global template variables
+
+`net.yadaframework.components.YadaTemplateVariables` (root context, scanned by `YadaAppConfig`) exposes the four
+framework beans that templates need as global template variables: `config` (the application `YadaConfiguration`
+subclass), `yadaWebUtil`, `yadaFileManager` and `yadaNotify`. `YadaWebConfig.getTemplateVariables()` reads the
+registry from the application context and the three view resolvers (`viewResolver`, `javascriptViewResolver`,
+`xmlViewResolver`) install it with `setStaticVariables`; `YadaEmailService.loadTemplate` sets it on the email
+`Context` before the caller's template parameters, which can still override a name. Templates always use the
+plain names — `~{${yadaWebUtil.getFormFragment('text')} :: field}` — never the `@bean` form, because `@` is
+forbidden in every expression Thymeleaf evaluates in restricted mode (fragment expressions, link bases,
+`th:href`/`th:src` outside link parameters, `th:utext`, `[(...)]`, `th:attr*`, `th:on*`, `th:data-*`/`th:aria-*`/
+`th:srcset`, `__...__`). Other beans keep `@` in normal contexts. The four names are reserved: a model
+attribute, `th:with` variable or fragment parameter with the same name hides the global value, because
+`ThymeleafView` merges the static variables before the model. Covered by `YadaTemplateVariablesTest`;
+application migration is documented in upgrade.adoc, "Thymeleaf 3.1.7 and global template variables".
+
+## Thymeleaf restricted mode switch
+
+`config/thymeleaf/disableRestrictedMode` in the application XML (default false) opts out of the Thymeleaf
+restricted expression mode. When it is true, `YadaUnrestrictedStandardDialect.installIfEnabled(engine, config)` —
+the first statement after each `new SpringTemplateEngine()` in `YadaWebConfig.templateEngine()`,
+`javascriptTemplateEngine()`, `xmlTemplateEngine()` and `YadaAppConfig.emailTemplateEngine()` — replaces the
+engine dialect with `net.yadaframework.web.dialect.YadaUnrestrictedStandardDialect`, a `SpringStandardDialect`
+whose `getVariableExpressionEvaluator()` always evaluates with `StandardExpressionExecutionContext.NORMAL`.
+`@bean`, `T(...)`, `new`, `#vars` and `param` then work everywhere, and a WARN is logged at startup. The `th:on*`
+"only numbers or booleans" check lives in `VariableExpression` and stays active. It is a DANGER SECURITY BYPASS:
+request-controlled text that reaches an expression (preprocessing, view or fragment names, link bases) can run
+arbitrary code on the server. Covered by `YadaUnrestrictedStandardDialectTest`; documented in upgrade.adoc,
+"Disabling Thymeleaf restricted mode".

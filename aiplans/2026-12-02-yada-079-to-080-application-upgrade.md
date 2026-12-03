@@ -1,6 +1,6 @@
 # Yada 0.7.9 → 0.8.0 Application Upgrade
 
-No changes are needed in Java sources, templates, JavaScript or the database. Details in [upgrade.adoc](../YadaDocs/src/docs/asciidoc/en/upgrade.adoc), "Changes in 0.8.0".
+Templates must be updated for Thymeleaf 3.1.7; no changes are needed in Java sources, static JavaScript or the database. Details in [upgrade.adoc](../YadaDocs/src/docs/asciidoc/en/upgrade.adoc), "Changes in 0.8.0".
 
 ## Required
 
@@ -18,6 +18,10 @@ No changes are needed in Java sources, templates, JavaScript or the database. De
 - [ ] Replace Gradle APIs removed in Gradle 9 (`distsDir`, `libsDir`, `buildDir`, `project.exec`, `project.javaexec`, `ConfigureUtil`), or delete the tasks that use them.
 - [ ] Regenerate the Eclipse metadata (`cleanEclipse`, then `eclipse`).
 - [ ] Run every server (Tomcat) on JDK 25; replace Java 8 GC logging flags (`UseGCLogFileRotation`, `Xloggc`, …) with `-Xlog`.
+- [ ] Thymeleaf 3.1.7: remove the `@` from `@config.`, `@yadaWebUtil.`, `@yadaFileManager.` and `@yadaNotify.` in every template (`.html`, email templates, `.js` and `.xml` views), in all contexts.
+- [ ] Don't use `config`, `yadaWebUtil`, `yadaFileManager` or `yadaNotify` as model attribute, `th:with` variable or fragment parameter names.
+- [ ] Move any remaining `@bean` call in a restricted context (fragment expression `~{...}` including its parameters, link base `@{...}`, `th:href`/`th:src` outside link parameters, `th:utext`, `[(...)]`, `th:attr*`, `th:on*`, `th:data-*`/`th:aria-*`/`th:srcset`, `__...__`) to a `th:with`, on a wrapping `th:block` when the element has `th:replace` or `th:insert`.
+- [ ] Render every page type, ajax fragments, error pages and emails included, and check the log for "forbidden in this context".
 
 ## Recommended
 

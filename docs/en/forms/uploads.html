@@ -123,7 +123,7 @@ window.onscroll = function() {
 <div id="header">
 <h1>File Uploads</h1>
 <div class="details">
-<span id="revnumber">version 0.7.9</span>
+<span id="revnumber">version 0.8.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -400,7 +400,7 @@ The following example also shows any error:</p>
 <pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;form th:action="@{/profile}" th:object="${formProfile}" enctype="multipart/form-data" method="post"
 th:classappend="${#fields.hasErrors('*')}? has-error" role="form"&gt;
 
-    &lt;div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='avatarImage',label='Avatar')}"&gt;&lt;/div&gt;</code></pre>
+    &lt;div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='avatarImage',label='Avatar')}"&gt;&lt;/div&gt;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -691,8 +691,8 @@ either be used in the @Controller or directly in the HTML:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;img th:src="@{${@yadaFileManager.getDesktopImageUrl(user.icon)}}"&gt;
-&lt;a th:href="@{${@yadaFileManager.getFileUrl(product.manual)}}"&gt;Download manual&lt;/a&gt;</code></pre>
+<pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;img th:src="@{${yadaFileManager.getDesktopImageUrl(user.icon)}}"&gt;
+&lt;a th:href="@{${yadaFileManager.getFileUrl(product.manual)}}"&gt;Download manual&lt;/a&gt;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -917,7 +917,7 @@ You can also use a <a href="overview.html#_form_backing_beans">Form Backing Bean
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-html hljs" data-lang="html">&lt;form th:action="@{/addOrUpdateNews}" th:object="${news}" enctype="multipart/form-data" th:classappend="${#fields.hasErrors('*')}? has-error" method="post" role="form"&gt;
-    &lt;div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='thumbnailImage',size=${thumbnailSize},accept='image/*',label='Upload thumbnail image',required=${news.thumbnail==null},help='Thumbnail image',attachedFile=*{thumbnail})}"&gt;&lt;/div&gt;</code></pre>
+    &lt;div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='thumbnailImage',size=${thumbnailSize},accept='image/*',label='Upload thumbnail image',required=${news.thumbnail==null},help='Thumbnail image',attachedFile=*{thumbnail})}"&gt;&lt;/div&gt;</code></pre>
 </div>
 </div>
 <div class="paragraph">
@@ -1133,8 +1133,8 @@ This always happens in the following cases:</p>
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 0.7.9<br>
-Last updated 2026-11-24 16:34:06 +0100
+Version 0.8.0<br>
+Last updated 2026-12-03 12:47:27 +0100
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

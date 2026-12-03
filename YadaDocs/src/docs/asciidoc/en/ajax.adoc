@@ -13,7 +13,7 @@ It is automatically included in production, merged with the other yada javascrip
 
 [source,html]
 ----
-<script th:if="${@config.developmentEnvironment}" yada:src="@{/yadares/js/yada.ajax.js}"></script>
+<script th:if="${config.developmentEnvironment}" yada:src="@{/yadares/js/yada.ajax.js}"></script>
 ----
 
 Ajax is set up via css classes and data attributes in the HTML source. Some data attributes have yada-dialect equivalents which are more readable and easier to use with thymeleaf expressions.

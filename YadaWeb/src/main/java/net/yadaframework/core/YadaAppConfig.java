@@ -39,6 +39,7 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import net.yadaframework.components.YadaUtil;
 import net.yadaframework.web.dialect.YadaDialect;
+import net.yadaframework.web.dialect.YadaUnrestrictedStandardDialect;
 
 //@Configuration not needed when using WebApplicationInitializer.java
 @ComponentScan(basePackages = { "net.yadaframework.components" })
@@ -157,6 +158,7 @@ public class YadaAppConfig {
 	@Bean
 	public SpringTemplateEngine emailTemplateEngine() {
 		SpringTemplateEngine engine = new SpringTemplateEngine();
+		YadaUnrestrictedStandardDialect.installIfEnabled(engine, config); // Must be first: replaces the standard dialect
 		engine.setEnableSpringELCompiler(true);
 		engine.addTemplateResolver(emailTemplateResolver());
 		// Do this in the subclass

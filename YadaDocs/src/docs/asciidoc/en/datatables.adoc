@@ -58,7 +58,7 @@ packaged in the war distribution for production but should be added in developme
 
 [source,html]
 ----
-<script th:if="${@config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatables.js}"></script>
+<script th:if="${config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatables.js}"></script>
 ----
 
 == HTML Code

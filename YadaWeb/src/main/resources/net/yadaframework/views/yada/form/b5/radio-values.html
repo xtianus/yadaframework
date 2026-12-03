@@ -29,7 +29,7 @@ Example:
 	 * case you need to pass a specific id.
 	 */--> 	
 <div class="form-group" th:with="
-		inputId=${id?:#ids.seq(@yadaWebUtil.getRequestMapping())},
+		inputId=${id?:#ids.seq(yadaWebUtil.getRequestMapping())},
 		currentValue=*{__${fieldName}__}">
 	<label th:if="${label!=null || labelKey!=null}" class="form-check-label" th:utext="${labelKey!=null?#messages.msg(labelKey):label}">Nome:</label>
 	<div class="form-check" th:each="value, iterStat : ${values}"   th:with="hasError=${#fields.hasErrors('__${fieldName}__')}">

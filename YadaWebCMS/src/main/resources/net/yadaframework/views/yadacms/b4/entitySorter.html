@@ -101,7 +101,7 @@ Example 3:
 					th:class="'yadaImageControl ' + ${@yadaWebCmsHelper.getFlagClasses(sorterEntity, flagClasses)}" 
 					th:classappend="${iter.odd}? 'odd'">
 					<p th:text="|#${sorterEntity.id}|">#123</p>
-					<img th:src="@{${@yadaFileManager.getDesktopImageUrl(sorterEntity.getThumbnail())}}" />
+					<img th:src="@{${yadaFileManager.getDesktopImageUrl(sorterEntity.getThumbnail())}}" />
 					<div class="yadaEntityTitle" th:text="${sorterEntity.title}">Title</div>
 					<div class="commandBar">
 						<!--/* Move up */-->
@@ -147,8 +147,8 @@ Example 3:
 					<div class="clearfix"></div>
 				</div>
 				
-				<div th:if="${@yadaWebUtil.AjaxRequest}" class="yadaResponseData">
-        			<div th:if="${YADA_NBODY}" th:include="~{${@yadaNotify.viewName} :: body}" th:remove="tag"></div>
+				<div th:if="${yadaWebUtil.AjaxRequest}" class="yadaResponseData">
+        			<div th:if="${YADA_NBODY}" th:include="~{${yadaNotify.viewName} :: body}" th:remove="tag"></div>
 				</div>
 				
 			</div>

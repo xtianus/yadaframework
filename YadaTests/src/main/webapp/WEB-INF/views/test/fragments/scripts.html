@@ -9,16 +9,16 @@
 	<script yada:src="@{/yadares/js/yada.ajax.js}"></script>
 	<script type="text/javascript" th:inline="javascript">
 		//<![CDATA[
-			yada.devMode = /*[[${@config.isDevelopmentEnvironment()}]]*/ "unset";
+			yada.devMode = /*[[${config.isDevelopmentEnvironment()}]]*/ "unset";
 			yada.baseUrl = /*[[@{/}]]*/ "unset";
-			yada.resourceDir = /*[[${@config.versionedResourceDir}]]*/ "unset";
+			yada.resourceDir = /*[[${config.versionedResourceDir}]]*/ "unset";
 		//]]>
 	</script>
 
-	<div th:insert="~{${@yadaWebUtil.modalConfirmViewName} :: modalBlock}" id="yada-confirm"></div>
+	<div th:insert="~{${yadaWebUtil.modalConfirmViewName} :: modalBlock}" id="yada-confirm"></div>
 
 	<!--/* Notify modal */-->
-	<div th:insert="~{${@yadaNotify.viewName} :: modal}" class="modal fade" th:classappend="|B${@config.bootstrapVersion}|" id="yada-notification" role="dialog"></div>
+	<div th:insert="~{${yadaNotify.viewName} :: modal}" class="modal fade" th:classappend="|B${config.bootstrapVersion}|" id="yada-notification" role="dialog"></div>
 	<script th:if="${YADA_NBODY!=null}" type="text/javascript">
 		$(function() {
 			$('#yada-notification').modal('show');

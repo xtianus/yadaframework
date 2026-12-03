@@ -24,7 +24,7 @@ Message keys:
 
 Example:
 <div th:replace="/yada/form/b5/fileUpload::field(fieldName='thumbnailImage',label='Upload thumbnail image',size=${thumbnailSize},required=true,help='Image that will be shown in the list',attachedFile=*{thumbnail})"></div>
-Also for compatibility with future bootstrap versions: <div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')}::body(fieldName='...
+Also for compatibility with future bootstrap versions: <div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')}::body(fieldName='...
 
 */-->
 <body th:fragment="field" th:remove="tag">
@@ -37,7 +37,7 @@ Also for compatibility with future bootstrap versions: <div th:replace="~{${@yad
 		<i class="yadaIcon yadaIcon-help"></i>
 	</a>
 	<div th:if="${size!=null}" class="yadaMinimumSize"><span th:text="${size}">100x100</span> [[#{yada.form.fileUpload.minimumSize}]]</div>
-	<div th:if="${showMaxUploadSize==true}" class="yadaMinimumFileSize"><span th:text="${@config.maxFileUploadSizeMega}">60</span>[[#{yada.form.fileUpload.sizeLimit}]]</div>
+	<div th:if="${showMaxUploadSize==true}" class="yadaMinimumFileSize"><span th:text="${config.maxFileUploadSizeMega}">60</span>[[#{yada.form.fileUpload.sizeLimit}]]</div>
 	<input th:field="*{__${fieldName}__}" type="file" th:disabled="${disabled}" th:required="${required}" class="form-control" 
 		th:classappend="${hasError}? is-invalid"
 		th:accept="${accept}?:''" th:id="${#ids.seq(seqName)}" th:attr="aria-describedby=${#ids.next(seqName)}"/>
@@ -48,26 +48,26 @@ Also for compatibility with future bootstrap versions: <div th:replace="~{${@yad
 	</div>
 	<div th:if="${attachedFile!=null && !attachedFile.image}">
 		<div th:if="${attachedFile.filename!=null}">
-			File: <a th:href="@{${@yadaFileManager.getFileUrl(attachedFile)}}" target="_blank" class="yadaNoLoader">[[${attachedFile.clientFilename}]]</a>
+			File: <a th:href="@{${yadaFileManager.getFileUrl(attachedFile)}}" target="_blank" class="yadaNoLoader">[[${attachedFile.clientFilename}]]</a>
 		</div>
 		<div th:if="${attachedFile.filenameDesktop!=null}">
-			Desktop: <a th:href="@{${@yadaFileManager.getDesktopImageUrl(attachedFile)}}" target="_blank" class="yadaNoLoader">[[${attachedFile.clientFilename}]]</a>
+			Desktop: <a th:href="@{${yadaFileManager.getDesktopImageUrl(attachedFile)}}" target="_blank" class="yadaNoLoader">[[${attachedFile.clientFilename}]]</a>
 		</div>
 		<div th:if="${attachedFile.filenameMobile!=null}">
-			Mobile: <a th:href="@{${@yadaFileManager.getMobileImageUrl(attachedFile)}}" target="_blank" class="yadaNoLoader">[[${attachedFile.clientFilename}]]</a>
+			Mobile: <a th:href="@{${yadaFileManager.getMobileImageUrl(attachedFile)}}" target="_blank" class="yadaNoLoader">[[${attachedFile.clientFilename}]]</a>
 		</div>
 	</div>
 	
 	<div th:if="${attachedFile!=null && attachedFile.image && (attachedFile.desktopImage || attachedFile.mobileImage)}" class="row yadaUploadedImages">
 		<div th:if="${attachedFile.desktopImage}" th:class="${attachedFile.mobileImage}?'col-8':'col-12'">
-			<a th:href="${@yadaFileManager.getDesktopImageUrl(attachedFile)}" target="_blank">
-				<img class="img-thumbnail" th:src="@{${@yadaFileManager.getDesktopImageUrl(attachedFile)}}">
+			<a th:href="${yadaFileManager.getDesktopImageUrl(attachedFile)}" target="_blank">
+				<img class="img-thumbnail" th:src="@{${yadaFileManager.getDesktopImageUrl(attachedFile)}}">
 			</a>
 			<div>[[${attachedFile.desktopImageDimension}]]</div>
 		</div>
 		<div th:if="${attachedFile.mobileImage}" th:class="${attachedFile.desktopImage}?'col-4':'col-12'">
-			<a th:href="${@yadaFileManager.getMobileImageUrl(attachedFile)}" target="_blank">
-				<img class="img-thumbnail" th:src="@{${@yadaFileManager.getMobileImageUrl(attachedFile)}}">
+			<a th:href="${yadaFileManager.getMobileImageUrl(attachedFile)}" target="_blank">
+				<img class="img-thumbnail" th:src="@{${yadaFileManager.getMobileImageUrl(attachedFile)}}">
 			</a>
 			<div>[[${attachedFile.mobileImageDimension}]]</div>
 		</div>

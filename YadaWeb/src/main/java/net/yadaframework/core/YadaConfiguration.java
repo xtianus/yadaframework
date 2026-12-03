@@ -293,6 +293,18 @@ public abstract class YadaConfiguration {
 		}
 		return bootstrapVersion;
 	}
+
+	/**
+	 * DANGER SECURITY BYPASS: when true, every SpringTemplateEngine created by the framework
+	 * uses {@link net.yadaframework.web.dialect.YadaUnrestrictedStandardDialect} and the Thymeleaf
+	 * restricted expression mode is turned off, so Spring beans, <code>T(...)</code>, <code>new</code>,
+	 * <code>#vars</code> and request parameters become allowed in every template expression.
+	 * See "Disabling Thymeleaf restricted mode" in the Yada documentation (upgrade page).
+	 * @return true when Thymeleaf restricted expression mode has been disabled, defaults to false
+	 */
+	public boolean isThymeleafRestrictedModeDisabled() {
+		return configuration.getBoolean("config/thymeleaf/disableRestrictedMode", false);
+	}
 	
 	/**
 	 * Returns the configured Date Formatter. Use like &lt;dateFormatter>net.yadaframework.components.YadaDateFormatter&lt;/dateFormatter> in config.
@@ -914,7 +926,7 @@ public abstract class YadaConfiguration {
 	}
 
 	/**
-	 * Returns ".min" if this is not a development environment. Use like <script yada:src="@{|/res/dataTables/jquery.dataTables${@config.min}.js|}"
+	 * Returns ".min" if this is not a development environment. Use like <script yada:src="@{|/res/dataTables/jquery.dataTables${config.min}.js|}"
 	 * @return ".min" or ""
 	 */
 	public String getMin() {

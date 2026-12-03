@@ -186,7 +186,7 @@ public class YadaWebUtil {
 	
 	/**
 	 * Returns the view name of a form fragment for the configured bootstrap version.
-	 * Example usage: &lt;div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')}::body(fieldName='topInd...
+	 * Example usage: &lt;div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')}::body(fieldName='topInd...
 	 * @param formFragmentViewName like "fileUpload"
 	 * @return the full view name like "/yada/form/b5/fileUpload"
 	 */
@@ -195,7 +195,7 @@ public class YadaWebUtil {
 	}
 	
 	/**
-	 * Convenience method for generating a random id of 6 characters to be used in pages with "@yadaWebUtil.randomId6"
+	 * Convenience method for generating a random id of 6 characters to be used in pages with "yadaWebUtil.randomId6"
 	 * @see YadaUtil#getRandomString(length)
 	 * @return a random string of 6 characters
 	 */
@@ -204,7 +204,7 @@ public class YadaWebUtil {
 	}
 	
 	/**
-	 * Convenience method for generating a random id of 12 characters to be used in pages with "@yadaWebUtil.randomId12"
+	 * Convenience method for generating a random id of 12 characters to be used in pages with "yadaWebUtil.randomId12"
 	 * @see YadaUtil#getRandomString(length)
 	 * @return a random string of 12 characters
 	 */
@@ -1181,7 +1181,7 @@ public class YadaWebUtil {
 	 * @return
 	 */
 	public String versionifyResourceUrl(String urlNotVersioned) {
-		// Esempio: var urlPrefix=[[@{${@yadaWebUtil.versionifyResourceUrl('/res/js/facebook/sdk.js')}}]];
+		// Esempio: var urlPrefix=[[@{${yadaWebUtil.versionifyResourceUrl('/res/js/facebook/sdk.js')}}]];
 
 		final String resFolder="/" + config.getResourceDir() + "/"; // "/res/"
 		final int resLen = resFolder.length();
@@ -1238,7 +1238,7 @@ public class YadaWebUtil {
 
 	/**
 	 * Ritorna l'indirizzo completo della webapp, tipo http://www.yadaframework.net:8080/site, senza slash finale
-	 * Da thymeleaf si usa con ${@yadaWebUtil.getWebappAddress(#httpServletRequest)}
+	 * Da thymeleaf si usa con ${yadaWebUtil.getWebappAddress(#httpServletRequest)}
 	 * @param request
 	 * @return
 	 * @deprecated use YadaConfiguration.getWebappAddress instead, because this version does not work behind an ajp connector

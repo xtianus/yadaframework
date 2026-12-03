@@ -124,7 +124,7 @@ window.onscroll = function() {
 <div id="header">
 <h1>Internationalization</h1>
 <div class="details">
-<span id="revnumber">version 0.7.9</span>
+<span id="revnumber">version 0.8.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -169,6 +169,7 @@ window.onscroll = function() {
 <li><a href="#_working_with_date_and_time">Working with date and time</a></li>
 </ul>
 </li>
+<li><a href="#_formatting_numbers_and_money">Formatting numbers and money</a></li>
 </ul>
 </div>
 </div>
@@ -1031,11 +1032,26 @@ userProfile.setTimezone(userTimezone);</code></pre>
 </div>
 </div>
 </div>
+<div class="sect1">
+<h2 id="_formatting_numbers_and_money">Formatting numbers and money</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>YadaMoney.toString(Locale)</code> is number formatting through <code>NumberFormat.getNumberInstance(locale)</code> with the decimal
+pattern <code>0.00</code>: it formats the amount, it is not currency-symbol formatting and does no currency conversion.</p>
+</div>
+<div class="paragraph">
+<p>The default numbering system of the plain <code>ar</code> locale changed in the CLDR data of Java 24: the same amount produces
+Arabic-Indic digits (<code>١٢٣٤٥٫٦٨</code>) on Java 21 and Latin digits (<code>12345.68</code>) on Java 25. Applications that need Arabic-Indic
+digits on every JDK must use an explicit Unicode numbering-system extension, <code>Locale.forLanguageTag("ar-u-nu-arab")</code>;
+<code>ar-u-nu-latn</code> selects Latin digits explicitly. Relying on the plain <code>ar</code> locale is JDK-version dependent.</p>
+</div>
+</div>
+</div>
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 0.7.9<br>
-Last updated 2026-09-27 23:19:03 +0200
+Version 0.8.0<br>
+Last updated 2026-11-26 13:40:50 +0100
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

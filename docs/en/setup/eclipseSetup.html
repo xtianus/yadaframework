@@ -122,7 +122,7 @@ window.onscroll = function() {
 <div id="header">
 <h1>Eclipse Setup</h1>
 <div class="details">
-<span id="revnumber">version 0.7.9</span>
+<span id="revnumber">version 0.8.0</span>
 </div>
 <div id="toc" class="toc2">
 <div id="toctitle">Table of Contents</div>
@@ -204,7 +204,7 @@ you from adding a Tomcat server later.</p>
 </div>
 <div class="paragraph">
 <p>From the "Window &gt; Preferences &gt; Gradle" dialog set the "Java home" entry to your JDK installation,
-which would be <code>C:\Local\jdk21</code> if you followed the instructions above.</p>
+which would be <code>C:\Local\jdk25</code> if you followed the instructions above.</p>
 </div>
 <div class="admonitionblock caution">
 <table>
@@ -246,7 +246,7 @@ click on "Update" before applying the changes:</p>
 </div>
 <div class="paragraph">
 <p>Add the <a href="gettingStarted.html#_java_sdk">previously downloaded</a> JRE as a new Runtime in "Window &gt; Preferences &gt; Java &gt; Installed JREs" and set it as the default.
-Also set the "Window &gt; Preferences &gt; Java &gt; Compiler &gt; JDK Compliance" accordingly (that would be "21" for Java 21). You should also set "Store information about method parameters (usable via reflection)" to use simpler method signatures in Spring controllers (no @RequestParam is needed).</p>
+Also set the "Window &gt; Preferences &gt; Java &gt; Compiler &gt; JDK Compliance" accordingly (that would be "25" for Java 25). You should also set "Store information about method parameters (usable via reflection)" to use simpler method signatures in Spring controllers (no @RequestParam is needed).</p>
 </div>
 <div class="paragraph">
 <p>In order to better spot errors and stack traces, you should considerably increase the console output buffer or remove the limit altogether
@@ -466,7 +466,7 @@ also installs a bash executable.</p>
 </div>
 <div class="paragraph">
 <p>Optional: edit the <code>/MySiteProject/gradle/wrapper/gradle-wrapper.properties</code> file changing the <code>distributionUrl</code> to match the version of
-Gradle that you want to use. For example <code>distributionUrl=https\://services.gradle.org/distributions/gradle-7.6-bin.zip</code>.
+Gradle that you want to use. For example <code>distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.2-bin.zip</code>.
 This is only needed if the gradle you want to use is not yet available in Eclipse. Right-click the project and choose "Gradle &gt; Refresh Gradle Project" to update the version of Gradle used.</p>
 </div>
 <div class="paragraph">
@@ -611,7 +611,7 @@ The resulting filesystem structure will be as follows:</p>
 /.classpath
 /.project
 !gradle-wrapper.jar
-/.sass/
+/.sass*/
 **/res/css/*.min.*
 **/res/js/*.min.*</code></pre>
 </div>
@@ -626,8 +626,8 @@ menu icon containing the "Filters&#8230;&#8203;" item. Ensure that ".* resources
 </div>
 <div id="footer">
 <div id="footer-text">
-Version 0.7.9<br>
-Last updated 2026-11-24 16:34:07 +0100
+Version 0.8.0<br>
+Last updated 2026-11-26 17:25:00 +0100
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

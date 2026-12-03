@@ -427,3 +427,46 @@ enabled.
 conversion. The default numbering system of the plain `ar` locale changed in the CLDR data of Java 24, from
 Arabic-Indic to Latin digits: use `ar-u-nu-arab` or `ar-u-nu-latn` explicitly when the digit set matters. See
 <<internationalization.adoc#_formatting_numbers_and_money,Formatting numbers and money>>.
+
+=== Thymeleaf 3.1.7 and global template variables
+
+Thymeleaf is upgraded from 3.1.3 to 3.1.7 (`thymeleaf-spring6` and `thymeleaf-extras-springsecurity6`). Since 3.1.4 a Spring bean reference such as `${@yadaWebUtil.getFormFragment('text')}` fails with "Instantiation of new objects and access to static classes or parameters is forbidden in this context" wherever Thymeleaf evaluates an expression in restricted mode:
+
+* the whole fragment expression `~{...}`: template name, selector and parameters, also in the unwrapped `th:replace="name :: selector"` form and in `th:include`;
+* the base of a link expression `@{...}` in any attribute, literal substitutions included, as in `@{|/res/js/app${@config.min}.js|}`; link parameters such as `@{/a.js(v=${@bean.value})}` are not restricted;
+* `th:href` and `th:src` outside link parameters, `th:utext`, `[(...)]`, `th:attr`, `th:attrappend`, `th:attrprepend`, `th:on*` and `__...__` preprocessing;
+* `th:*` attributes without a dedicated processor, such as `th:data-*`, `th:aria-*` and `th:srcset`.
+
+`yada:*` attributes are evaluated in normal mode, but a link base inside them is restricted too. A plain variable is allowed everywhere, so the framework exposes the beans that templates need as global template variables, available in HTML, JavaScript and XML views and in email templates: `config`, `yadaWebUtil`, `yadaFileManager` and `yadaNotify`.
+
+To migrate an application:
+
+* remove the `@` from these four names in every template, email templates and `.js`/`.xml` views included, not only in restricted contexts: `${@yadaWebUtil.getFormFragment('text')}` becomes `${yadaWebUtil.getFormFragment('text')}`, `${@yadaFileManager.getDesktopImageUrl(image)}` becomes `${yadaFileManager.getDesktopImageUrl(image)}` and `${@config.min}` becomes `${config.min}`;
+* don't use `config`, `yadaWebUtil`, `yadaFileManager` or `yadaNotify` as names of model attributes, `th:with` variables or fragment parameters: a local name hides the global value;
+* search the restricted contexts listed above for the application's own beans (`@` followed by a bean name) and move each call to a `th:with`, then use the local variable. When the element has `th:replace` or `th:insert`, put the `th:with` on a wrapping `th:block`, because fragment insertion runs before `th:with` on the same element. A value can also be added to the model by the controller;
+* open every page type, including ajax fragments, error pages and emails, and check the log for "forbidden in this context": the error only appears when the template is rendered.
+
+==== Disabling Thymeleaf restricted mode: DANGER SECURITY BYPASS
+
+The switch `config/thymeleaf/disableRestrictedMode` installs `net.yadaframework.web.dialect.YadaUnrestrictedStandardDialect`, a subclass of `SpringStandardDialect` whose variable expression evaluator always runs expressions in normal mode, so none of the restrictions listed above apply. It is disabled by default. To enable it, add this to the application configuration file:
+
+[source,xml]
+----
+<config>
+	...
+	<thymeleaf>
+		<disableRestrictedMode>true</disableRestrictedMode>
+	</thymeleaf>
+	...
+</config>
+----
+
+It applies to all four template engines created by the framework (views, javascript views, xml views and emails) and logs a WARN at every startup so that the bypass never goes unnoticed. The `th:on*` check that only allows variable expressions returning numbers or booleans lives in the expression itself and stays active.
+
+Before enabling it, weigh these tradeoffs:
+
+* Benefit: no template migration. `@config.`, `@yadaWebUtil.` and the application's own beans keep working in every context, and `T(...)`, `new`, `#vars` and `param` are allowed too.
+* Security: restricted mode is Thymeleaf's defence against server-side template injection. With it off, any place where request-controlled text becomes part of an expression (`__...__` preprocessing, a view or fragment name built from request data, a link base) can run arbitrary code on the server, i.e. remote code execution. The defence is lost for all templates, including ones written later and the framework's own.
+* Global only: it cannot be enabled per template or per engine.
+* Fragility: it relies on Thymeleaf routing all restriction checks through the variable expression evaluator; a later 3.1.x release may add checks elsewhere (3.1.4 and 3.1.6 already changed restricted mode). Rerun `YadaUnrestrictedStandardDialectTest` and check the pages after every Thymeleaf upgrade.
+* Recommendation: prefer the global template variables and `th:with` described above. Use the switch only as a temporary bridge during migration or in internal applications where no request data reaches templates as expressions; never in public sites that build view or fragment names from user input.

@@ -82,10 +82,10 @@ Example:
 				<div th:replace="/yada/feedbackMessages :: div"></div>
 			</th:block>
 			<div th:each="galleryImage,iter : ${images}" class="yadaImageControl">
-				<div class="row yadaUploadedImages" th:with="colClassPrefix=${@config.getForB3B4B5('col-xs','col','col')}">
+				<div class="row yadaUploadedImages" th:with="colClassPrefix=${config.getForB3B4B5('col-xs','col','col')}">
 					<div th:if="${galleryImage.desktopImage}" th:class="${galleryImage.mobileImage}?${colClassPrefix}+'-8':${colClassPrefix}+'-12'">
-						<a th:href="${@yadaFileManager.getDesktopImageUrl(galleryImage)}" target="_blank">
-							<img class="img-responsive" th:src="@{${@yadaFileManager.getDesktopImageUrl(galleryImage)}}">
+						<a th:href="${yadaFileManager.getDesktopImageUrl(galleryImage)}" target="_blank">
+							<img class="img-responsive" th:src="@{${yadaFileManager.getDesktopImageUrl(galleryImage)}}">
 						</a>
 						<div>[[${galleryImage.desktopImageDimension}]]</div>
 						
@@ -106,8 +106,8 @@ Example:
 						
 					</div>
 					<div th:if="${galleryImage.mobileImage}" th:class="${galleryImage.desktopImage}?${colClassPrefix}+'-4':${colClassPrefix}+'-12'">
-						<a th:href="${@yadaFileManager.getMobileImageUrl(galleryImage)}" target="_blank">
-							<img class="img-responsive" th:src="@{${@yadaFileManager.getMobileImageUrl(galleryImage)}}">
+						<a th:href="${yadaFileManager.getMobileImageUrl(galleryImage)}" target="_blank">
+							<img class="img-responsive" th:src="@{${yadaFileManager.getMobileImageUrl(galleryImage)}}">
 						</a>
 						<div>[[${galleryImage.mobileImageDimension}]]</div>
 					</div>

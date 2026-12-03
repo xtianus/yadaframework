@@ -27,6 +27,15 @@
 		</keystore>
 	</tomcat>
 	-->
+	<!-- DANGER SECURITY BYPASS: setting disableRestrictedMode to true turns off the Thymeleaf restricted expression mode
+		in every template engine (views, ajax fragments, js and xml views, emails). Spring beans (@bean), T(...), new, #vars and param
+		become allowed in fragment names, link bases, th:href, th:src, th:utext, th:attr and __...__ preprocessing.
+		This reopens server-side template injection wherever request data can reach those places.
+		Keep it disabled unless you have read "Disabling Thymeleaf restricted mode" in the Yada documentation (upgrade page, 0.8.0).
+	<thymeleaf>
+		<disableRestrictedMode>true</disableRestrictedMode>
+	</thymeleaf>
+	-->
 	<email>
 		<enabled>true</enabled>
 		<from>

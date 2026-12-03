@@ -29,7 +29,7 @@ Example:
 		 */--> 	
 <div th:fragment="field"
 	class="form-group" th:with="
-		inputId=${id?:#ids.seq(@yadaWebUtil.getRequestMapping())},
+		inputId=${id?:#ids.seq(yadaWebUtil.getRequestMapping())},
 		currentValue=*{__${fieldName}__},
 		hasError=${#fields.hasErrors('__${fieldName}__')}">
 	<label th:if="${label!=null || labelKey!=null}" class="form-label" th:utext="${labelKey!=null?#messages.msg(labelKey):label}">Nome:</label>

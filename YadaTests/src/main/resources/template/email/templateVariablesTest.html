@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+	<p th:utext="${config.bootstrapVersion}">0</p>
+	<a th:href="${yadaFileManager.getFileUrl('/contents', 'manual.pdf')}">manual</a>
+	<div th:data-view="${yadaNotify.viewName}"></div>
+	<img th:src="${yadaWebUtil.getFormFragment('text')}">
+	<div th:replace="~{/email/templateVariablesTest :: frag(text=${config.bootstrapVersion})}"></div>
+	<span th:fragment="frag(text)" th:text="${text}">none</span>
+</body>
+</html>
