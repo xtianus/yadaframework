@@ -30,7 +30,7 @@ Parameters:
 Example:
 <div th:replace="/yada/form/b5/checklist::field(fieldName='toBeCompleted',options=${accountTasks},labelKey='task.runAfter.label',valueAttribute='id',textAttribute='toPublicString()')"></div>
 <div th:replace="/yada/form/b5/checklist::field(fieldName='userCredentials.enabled',options=${ {true, false} },labelKey='form.label.enabled',textKey='list.enabled.')"></div>
-<div th:replace="/yada/form/b5/checklist::field(fieldName='type',options=${@config.typeMap},idPrefix=${username},onclick=clicked)"></div>
+<div th:replace="/yada/form/b5/checklist::field(fieldName='type',options=${config.typeMap},idPrefix=${username},onclick=clicked)"></div>
 
 */-->
 <body th:fragment="field" th:remove="tag">

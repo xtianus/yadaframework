@@ -29,12 +29,12 @@
 	<br>
 	<form class="yada_dataTables_userTable d-flex flex-wrap align-items-center gap-3 mb-3">
 		<span class="fw-semibold">Role filter (AND):</span>
-		<div th:each="roleId : ${@config.getRoleIds()}" class="form-check">
-			<input type="checkbox" name="rolekey" th:value="${@config.getRoleKey(roleId)}" 
+		<div th:each="roleId : ${config.getRoleIds()}" class="form-check">
+			<input type="checkbox" name="rolekey" th:value="${config.getRoleKey(roleId)}" 
 				   onchange="$('#userTable').data('yadaDataTableApi').ajax.reload()" 
 				   class="form-check-input" th:id="'role-' + ${roleId}">
 			<label class="form-check-label" th:for="'role-' + ${roleId}">
-				[[${@config.getRoleKey(roleId)}]]
+				[[${config.getRoleKey(roleId)}]]
 			</label>
 		</div>
 	</form>
@@ -88,8 +88,8 @@ function userTablePostprocessor(dataTableApi, dataTableJson) {
 
 <th:block th:replace="~{/footer :: body}"/>
 
-<script th:src="@{|/static/datatables-2.1.8/datatables${@config.min}.js|}"></script>
-<script th:if="${@config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatables.js}"></script>
+<script th:src="@{|/static/datatables-2.1.8/datatables${config.min}.js|}"></script>
+<script th:if="${config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatables.js}"></script>
 
 </body>
 </html>

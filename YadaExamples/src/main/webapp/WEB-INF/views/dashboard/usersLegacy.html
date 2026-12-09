@@ -20,7 +20,7 @@
 <th:block th:replace="~{/footer :: body}"/>
 
 <script th:src="@{/static/datatables-2.1.8/datatables.min.js}"></script>
-<script th:if="${@config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatablesLegacy.js}"></script>
+<script th:if="${config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatablesLegacy.js}"></script>
 
 
 <script th:inline="javascript">

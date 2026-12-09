@@ -234,8 +234,8 @@ The markup to implement the gallery is not shown here:
 ----
 <div th:each="slide: ${product.gallery}">
 	<picture>
-        <source media="(max-width: 767px)" th:srcset="@{${@yadaFileManager.getMobileImageUrl(slide)}}">
-        <img th:src="@{${@yadaFileManager.getDesktopImageUrl(slide)}}">
+        <source media="(max-width: 767px)" th:srcset="@{${yadaFileManager.getMobileImageUrl(slide)}}">
+        <img th:src="@{${yadaFileManager.getDesktopImageUrl(slide)}}">
 	</picture>
 </div>
 ----

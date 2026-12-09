@@ -133,6 +133,7 @@ window.onscroll = function() {
 <ul class="sectlevel2">
 <li><a href="#_application_doesnt_start">Application doesn&#8217;t start</a></li>
 <li><a href="#_cant_see_the_changes">Can&#8217;t see the changes</a></li>
+<li><a href="#_forbidden_in_this_context_errors">"forbidden in this context" errors</a></li>
 </ul>
 </li>
 <li><a href="#_compilation_problems">Compilation problems</a>
@@ -212,6 +213,12 @@ If you can&#8217;t delete a file because it&#8217;s locked, you might need to cl
 </dl>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_forbidden_in_this_context_errors">"forbidden in this context" errors</h3>
+<div class="paragraph">
+<p>Since the upgrade to Thymeleaf 3.1.7, an expression such as <code>${@bean.something()}</code>, <code>T(&#8230;&#8203;)</code> or <code>new</code> fails with "forbidden in this context" wherever Thymeleaf evaluates it in restricted mode: fragment expressions, link bases, <code>th:href</code>, <code>th:src</code>, <code>th:utext</code>, <code>th:attr</code> and <code><em>&#8230;&#8203;</em></code> preprocessing. The error only appears when the template is rendered. Migrate the template to the global template variables or a <code>th:with</code> as described in <a href="upgrade.html#_thymeleaf_3_1_7_and_global_template_variables">Thymeleaf 3.1.7 and global template variables</a>; when migration is not possible there is an application-wide opt-out, documented in <a href="upgrade.html#_disabling_thymeleaf_restricted_mode_danger_security_bypass">Disabling Thymeleaf restricted mode</a>, which reopens server-side template injection and must stay off on public sites.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect1">
@@ -253,7 +260,7 @@ to switch to a more recent one. Never use the master because the API might chang
 <div id="footer">
 <div id="footer-text">
 Version 0.8.0<br>
-Last updated 2023-12-07 11:06:50 +0100
+Last updated 2026-12-09 11:21:18 +0100
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

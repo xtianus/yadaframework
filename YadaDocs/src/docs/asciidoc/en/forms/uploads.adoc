@@ -152,7 +152,7 @@ The following example also shows any error:
 <form th:action="@{/profile}" th:object="${formProfile}" enctype="multipart/form-data" method="post"
 th:classappend="${#fields.hasErrors('*')}? has-error" role="form">
 
-    <div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='avatarImage',label='Avatar')}"></div>
+    <div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='avatarImage',label='Avatar')}"></div>
 ----
 
 You can display a link to the uploaded file underneath the input field by passing an instance of `YadaAttachedFile` to the `attachedFile` fragment attribute.
@@ -354,8 +354,8 @@ either be used in the @Controller or directly in the HTML:
 
 [source,html]
 ----
-<img th:src="@{${@yadaFileManager.getDesktopImageUrl(user.icon)}}">
-<a th:href="@{${@yadaFileManager.getFileUrl(product.manual)}}">Download manual</a>
+<img th:src="@{${yadaFileManager.getDesktopImageUrl(user.icon)}}">
+<a th:href="@{${yadaFileManager.getFileUrl(product.manual)}}">Download manual</a>
 ----
 
 If you call `getMobileImageUrl()` and a mobile image is not present, it will fall back to `getDesktopImageUrl()` which in turn
@@ -533,7 +533,7 @@ The form can also be implemented using the `/yada/form/bN/fileUpload`, where N i
 [source,html]
 ----
 <form th:action="@{/addOrUpdateNews}" th:object="${news}" enctype="multipart/form-data" th:classappend="${#fields.hasErrors('*')}? has-error" method="post" role="form">
-    <div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='thumbnailImage',size=${thumbnailSize},accept='image/*',label='Upload thumbnail image',required=${news.thumbnail==null},help='Thumbnail image',attachedFile=*{thumbnail})}"></div>
+    <div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='thumbnailImage',size=${thumbnailSize},accept='image/*',label='Upload thumbnail image',required=${news.thumbnail==null},help='Thumbnail image',attachedFile=*{thumbnail})}"></div>
 ----
 
 These are the needed parameters:

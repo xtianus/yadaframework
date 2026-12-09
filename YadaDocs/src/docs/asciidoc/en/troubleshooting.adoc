@@ -85,6 +85,17 @@ If you can't delete a file because it's locked, you might need to close Eclipse 
 
 
 
+===  "forbidden in this context" errors
+
+
+Since the upgrade to Thymeleaf 3.1.7, an expression such as `${@bean.something()}`, `T(...)` or `new` fails with "forbidden in this context" wherever Thymeleaf evaluates it in restricted mode: fragment expressions, link bases, `th:href`, `th:src`, `th:utext`, `th:attr` and `__...__` preprocessing. The error only appears when the template is rendered. Migrate the template to the global template variables or a `th:with` as described in <<upgrade.adoc#_thymeleaf_3_1_7_and_global_template_variables,Thymeleaf 3.1.7 and global template variables>>; when migration is not possible there is an application-wide opt-out, documented in <<upgrade.adoc#_disabling_thymeleaf_restricted_mode_danger_security_bypass,Disabling Thymeleaf restricted mode>>, which reopens server-side template injection and must stay off on public sites.
+
+
+
+
+
+
+
 ==  Compilation problems
 
 

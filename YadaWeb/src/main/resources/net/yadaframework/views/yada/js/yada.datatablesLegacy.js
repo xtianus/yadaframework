@@ -456,14 +456,19 @@
 	};
 	
 	yada.datatableDrawOnModalClose = function(dataTable) {
-		// At this time the modal has not been inserted in page yet, so we need to set
-		// this handler after the current method ends. We do this with a 0 timeout.
-		setTimeout(function() {
-			$('.modal.yadaAjaxModal').on('hide.bs.modal', function () {
-				dataTable.draw(false);
-				$('.modal.yadaAjaxModal').unbind('hide.bs.modal');
+		// Use a delegated listener on document so that if a form validation error replaces
+		// the modal with a new .modal.yadaAjaxModal, the table still redraws when the final modal closes.
+		$(document).off('hide.bs.modal.yadaDatatableDraw').on('hide.bs.modal.yadaDatatableDraw', '.modal.yadaAjaxModal', function() {
+			$(this).one('hidden.bs.modal', function() {
+				// Wait a tick for handleAjaxLoadedModal's hidden.bs.modal handler to prepend any replacement modal
+				setTimeout(function() {
+					if ($('.modal.yadaAjaxModal').length === 0) {
+						$(document).off('hide.bs.modal.yadaDatatableDraw');
+						dataTable.draw(false);
+					}
+				}, 0);
 			});
-		}, 0);
+		});
 	}
 	
 	function makeToolbarExtraButtons(extraButtons, dataTable, $table) {

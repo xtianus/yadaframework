@@ -57,11 +57,12 @@ public class YadaEmailService {
 //    @Autowired private ServletContext servletContext;
     @Autowired private ApplicationContext applicationContext;
     @Autowired private YadaWebUtil yadaWebUtil;
+    @Autowired private YadaTemplateVariables yadaTemplateVariables;
 //    @Autowired private YadaUtil yadaUtil;
     
     /**
      * Convert a site-relative link to absolute, because in emails we can't use @{}.
-     * Example: th:href="${@yadaEmailService.buildLink('/read/234')}"
+     * Example: &lt;a th:with="url=${@yadaEmailService.buildLink('/read/234')}" th:href="${url}"> (bean references are not allowed in th:href, so the call goes into a th:with)
      * @param relativeLink
      * @return absolute link
      */
@@ -287,9 +288,8 @@ public class YadaEmailService {
 		final Context ctx = new Context(locale);
 		// This allows the use of @beans inside the email template
 		ctx.setVariable(ThymeleafEvaluationContext.THYMELEAF_EVALUATION_CONTEXT_CONTEXT_VARIABLE_NAME, new ThymeleafEvaluationContext(applicationContext, null));
-		// Non so come si registra un bean resolver dentro a ctx, quindi uso "config" invece di "@config"
-		// TODO This "config" bean is deprecated and should be removed one day
-		ctx.setVariable("config", config);
+		// Global variables: they can still be overridden by the template parameters below
+		ctx.setVariables(yadaTemplateVariables.getVariables());
 		//
 		if (templateParams !=null) {
 			for (Entry<String, Object> entry : templateParams.entrySet()) {

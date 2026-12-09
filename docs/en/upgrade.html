@@ -147,6 +147,7 @@ window.onscroll = function() {
 <li><a href="#_sass">Sass</a></li>
 <li><a href="#_vibur_26_0_statement_cache">Vibur 26.0 statement cache</a></li>
 <li><a href="#_arabic_money_formatting">Arabic money formatting</a></li>
+<li><a href="#_thymeleaf_3_1_7_and_global_template_variables">Thymeleaf 3.1.7 and global template variables</a></li>
 </ul>
 </li>
 </ul>
@@ -820,13 +821,99 @@ Arabic-Indic to Latin digits: use <code>ar-u-nu-arab</code> or <code>ar-u-nu-lat
 <a href="internationalization.html#_formatting_numbers_and_money">Formatting numbers and money</a>.</p>
 </div>
 </div>
+<div class="sect2">
+<h3 id="_thymeleaf_3_1_7_and_global_template_variables">Thymeleaf 3.1.7 and global template variables</h3>
+<div class="paragraph">
+<p>Thymeleaf is upgraded from 3.1.3 to 3.1.7 (<code>thymeleaf-spring6</code> and <code>thymeleaf-extras-springsecurity6</code>). Since 3.1.4 a Spring bean reference such as <code>${@yadaWebUtil.getFormFragment('text')}</code> fails with "Instantiation of new objects and access to static classes or parameters is forbidden in this context" wherever Thymeleaf evaluates an expression in restricted mode:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the whole fragment expression <code>~{&#8230;&#8203;}</code>: template name, selector and parameters, also in the unwrapped <code>th:replace="name :: selector"</code> form and in <code>th:include</code>;</p>
+</li>
+<li>
+<p>the base of a link expression <code>@{&#8230;&#8203;}</code> in any attribute, literal substitutions included, as in <code>@{|/res/js/app${@config.min}.js|}</code>; link parameters such as <code>@{/a.js(v=${@bean.value})}</code> are not restricted;</p>
+</li>
+<li>
+<p><code>th:href</code> and <code>th:src</code> outside link parameters, <code>th:utext</code>, <code>[(&#8230;&#8203;)]</code>, <code>th:attr</code>, <code>th:attrappend</code>, <code>th:attrprepend</code>, <code>th:on*</code> and <code><em>&#8230;&#8203;</em></code> preprocessing;</p>
+</li>
+<li>
+<p><code>th:*</code> attributes without a dedicated processor, such as <code>th:data-<strong></code>, <code>th:aria-</strong></code> and <code>th:srcset</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><code>yada:*</code> attributes are evaluated in normal mode, but a link base inside them is restricted too. A plain variable is allowed everywhere, so the framework exposes the beans that templates need as global template variables, available in HTML, JavaScript and XML views and in email templates: <code>config</code>, <code>yadaWebUtil</code>, <code>yadaFileManager</code> and <code>yadaNotify</code>.</p>
+</div>
+<div class="paragraph">
+<p>To migrate an application:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>remove the <code>@</code> from these four names in every template, email templates and <code>.js</code>/<code>.xml</code> views included, not only in restricted contexts: <code>${@yadaWebUtil.getFormFragment('text')}</code> becomes <code>${yadaWebUtil.getFormFragment('text')}</code>, <code>${@yadaFileManager.getDesktopImageUrl(image)}</code> becomes <code>${yadaFileManager.getDesktopImageUrl(image)}</code> and <code>${@config.min}</code> becomes <code>${config.min}</code>;</p>
+</li>
+<li>
+<p>don&#8217;t use <code>config</code>, <code>yadaWebUtil</code>, <code>yadaFileManager</code> or <code>yadaNotify</code> as names of model attributes, <code>th:with</code> variables or fragment parameters: a local name hides the global value;</p>
+</li>
+<li>
+<p>search the restricted contexts listed above for the application&#8217;s own beans (<code>@</code> followed by a bean name) and move each call to a <code>th:with</code>, then use the local variable. When the element has <code>th:replace</code> or <code>th:insert</code>, put the <code>th:with</code> on a wrapping <code>th:block</code>, because fragment insertion runs before <code>th:with</code> on the same element. A value can also be added to the model by the controller;</p>
+</li>
+<li>
+<p>open every page type, including ajax fragments, error pages and emails, and check the log for "forbidden in this context": the error only appears when the template is rendered.</p>
+</li>
+</ul>
+</div>
+<div class="sect3">
+<h4 id="_disabling_thymeleaf_restricted_mode_danger_security_bypass">Disabling Thymeleaf restricted mode: DANGER SECURITY BYPASS</h4>
+<div class="paragraph">
+<p>The switch <code>config/thymeleaf/disableRestrictedMode</code> installs <code>net.yadaframework.web.dialect.YadaUnrestrictedStandardDialect</code>, a subclass of <code>SpringStandardDialect</code> whose variable expression evaluator always runs expressions in normal mode, so none of the restrictions listed above apply. It is disabled by default. To enable it, add this to the application configuration file:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-xml hljs" data-lang="xml">&lt;config&gt;
+	...
+	&lt;thymeleaf&gt;
+		&lt;disableRestrictedMode&gt;true&lt;/disableRestrictedMode&gt;
+	&lt;/thymeleaf&gt;
+	...
+&lt;/config&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It applies to all four template engines created by the framework (views, javascript views, xml views and emails) and logs a WARN at every startup so that the bypass never goes unnoticed. The <code>th:on*</code> check that only allows variable expressions returning numbers or booleans lives in the expression itself and stays active.</p>
+</div>
+<div class="paragraph">
+<p>Before enabling it, weigh these tradeoffs:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Benefit: no template migration. <code>@config.</code>, <code>@yadaWebUtil.</code> and the application&#8217;s own beans keep working in every context, and <code>T(&#8230;&#8203;)</code>, <code>new</code>, <code>#vars</code> and <code>param</code> are allowed too.</p>
+</li>
+<li>
+<p>Security: restricted mode is Thymeleaf&#8217;s defence against server-side template injection. With it off, any place where request-controlled text becomes part of an expression (<code><em>&#8230;&#8203;</em></code> preprocessing, a view or fragment name built from request data, a link base) can run arbitrary code on the server, i.e. remote code execution. The defence is lost for all templates, including ones written later and the framework&#8217;s own.</p>
+</li>
+<li>
+<p>Global only: it cannot be enabled per template or per engine.</p>
+</li>
+<li>
+<p>Fragility: it relies on Thymeleaf routing all restriction checks through the variable expression evaluator; a later 3.1.x release may add checks elsewhere (3.1.4 and 3.1.6 already changed restricted mode). Rerun <code>YadaUnrestrictedStandardDialectTest</code> and check the pages after every Thymeleaf upgrade.</p>
+</li>
+<li>
+<p>Recommendation: prefer the global template variables and <code>th:with</code> described above. Use the switch only as a temporary bridge during migration or in internal applications where no request data reaches templates as expressions; never in public sites that build view or fragment names from user input.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
 <div id="footer">
 <div id="footer-text">
 Version 0.8.0<br>
-Last updated 2026-12-01 18:28:59 +0100
+Last updated 2026-12-09 11:21:18 +0100
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

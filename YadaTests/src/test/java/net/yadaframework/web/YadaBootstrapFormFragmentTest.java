@@ -32,7 +32,10 @@ import org.thymeleaf.templateresource.ITemplateResource;
 import org.thymeleaf.templateresource.StringTemplateResource;
 import org.thymeleaf.templateresolver.StringTemplateResolver;
 
+import net.yadaframework.components.YadaFileManager;
 import net.yadaframework.components.YadaFormHelper;
+import net.yadaframework.components.YadaNotify;
+import net.yadaframework.components.YadaTemplateVariables;
 import net.yadaframework.components.YadaWebUtil;
 import net.yadaframework.core.YadaConfiguration;
 import net.yadaframework.core.YadaWebConfig;
@@ -44,7 +47,7 @@ class YadaBootstrapFormFragmentTest {
 	void bootstrapFiveFormFragmentsRenderBoundInputs(String fragment, String selector, String fieldName, String inputType) throws Exception {
 		String template = """
 			<form th:object="${example}" method="post" enctype="multipart/form-data">
-				<div th:replace="~{${@yadaWebUtil.getFormFragment('%s')} :: %s(fieldName='%s', label='Example label', required=true)}"></div>
+				<div th:replace="~{${yadaWebUtil.getFormFragment('%s')} :: %s(fieldName='%s', label='Example label', required=true)}"></div>
 			</form>
 			""".formatted(fragment, selector, fieldName);
 
@@ -59,7 +62,7 @@ class YadaBootstrapFormFragmentTest {
 	void bootstrapFiveFieldFragmentsRenderTheSameAsBody(String fragment, String fragmentArguments, String controlSelector, int controlCount) throws Exception {
 		String template = """
 			<form th:object="${example}" method="post">
-				<div th:replace="~{${@yadaWebUtil.getFormFragment('%s')} :: %s(%s)}"></div>
+				<div th:replace="~{${yadaWebUtil.getFormFragment('%s')} :: %s(%s)}"></div>
 			</form>
 			""";
 
@@ -86,6 +89,11 @@ class YadaBootstrapFormFragmentTest {
 		config.setConfiguration(new XMLConfiguration());
 		YadaWebUtil yadaWebUtil = new YadaWebUtil();
 		ReflectionTestUtils.setField(yadaWebUtil, "config", config);
+		YadaFileManager yadaFileManager = new YadaFileManager();
+		ReflectionTestUtils.setField(yadaFileManager, "config", config);
+		YadaNotify yadaNotify = new YadaNotify();
+		ReflectionTestUtils.setField(yadaNotify, "yadaConfiguration", config);
+		YadaTemplateVariables yadaTemplateVariables = new YadaTemplateVariables(config, yadaWebUtil, yadaFileManager, yadaNotify);
 		YadaWebConfig webConfig = new YadaWebConfig();
 		ReflectionTestUtils.setField(webConfig, "config", config);
 
@@ -111,6 +119,7 @@ class YadaBootstrapFormFragmentTest {
 			ThymeleafViewResolver resolver = new ThymeleafViewResolver();
 			resolver.setApplicationContext(applicationContext);
 			resolver.setTemplateEngine(engine);
+			resolver.setStaticVariables(yadaTemplateVariables.getVariables());
 			MockHttpServletRequest request = new MockHttpServletRequest(servletContext, "GET", "/test-form");
 			MockHttpServletResponse response = new MockHttpServletResponse();
 			RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));

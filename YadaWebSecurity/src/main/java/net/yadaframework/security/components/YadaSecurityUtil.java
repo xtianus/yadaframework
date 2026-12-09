@@ -503,7 +503,7 @@ public class YadaSecurityUtil {
 
 	/**
 	 * Check if the current user is logged in.
-	 * Use in thymeleaf with th:if="${@yadaWebUtil.loggedIn(#httpServletRequest)}"
+	 * Use in thymeleaf with th:if="${@yadaSecurityUtil.loggedIn(#httpServletRequest)}"
 	 * @param request
 	 * @return
 	 */

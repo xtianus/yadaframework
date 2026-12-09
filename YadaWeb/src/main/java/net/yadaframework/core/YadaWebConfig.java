@@ -4,6 +4,7 @@ import java.util.Date;
 import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
@@ -41,7 +42,9 @@ import org.thymeleaf.templateresolver.ITemplateResolver;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
+import net.yadaframework.components.YadaTemplateVariables;
 import net.yadaframework.web.dialect.YadaDialect;
+import net.yadaframework.web.dialect.YadaUnrestrictedStandardDialect;
 
 
 
@@ -412,6 +415,7 @@ public class YadaWebConfig implements WebMvcConfigurer {
 			//          because the SpringTemplateEngine has to be injected with the MessageSource bean.
 	public SpringTemplateEngine templateEngine() {
 		SpringTemplateEngine engine = new SpringTemplateEngine();
+		YadaUnrestrictedStandardDialect.installIfEnabled(engine, config); // Must be first: replaces the standard dialect
 		engine.setEnableSpringELCompiler(true);
 //		engine.addTemplateResolver(xmlTemplateResolver());
 //		engine.addTemplateResolver(emailTemplateResolver());
@@ -444,6 +448,7 @@ public class YadaWebConfig implements WebMvcConfigurer {
 	@Bean
 	public SpringTemplateEngine javascriptTemplateEngine() {
 		SpringTemplateEngine engine = new SpringTemplateEngine();
+		YadaUnrestrictedStandardDialect.installIfEnabled(engine, config); // Must be first: replaces the standard dialect
 		engine.addTemplateResolver(javascriptTemplateResolver());
 		// Do this in the subclass
 		//		engine.addDialect(new LayoutDialect()); // thymeleaf-layout-dialect
@@ -457,12 +462,22 @@ public class YadaWebConfig implements WebMvcConfigurer {
 	@Bean
 	public SpringTemplateEngine xmlTemplateEngine() {
 		SpringTemplateEngine engine = new SpringTemplateEngine();
+		YadaUnrestrictedStandardDialect.installIfEnabled(engine, config); // Must be first: replaces the standard dialect
 		engine.addTemplateResolver(xmlTemplateResolver());
 		// Do this in the subclass
 		//		engine.addDialect(new LayoutDialect()); // thymeleaf-layout-dialect
 		addExtraDialect(engine); // thymeleaf-SpringSecurity-dialect
 		addYadaDialect(engine);
 		return engine;
+	}
+
+	/**
+	 * Global template variables shared by every view resolver: config, yadaWebUtil, yadaFileManager and yadaNotify.
+	 * The bean lives in the root context, which this web application context can see.
+	 * @return the unmodifiable map of global variables
+	 */
+	protected Map<String, Object> getTemplateVariables() {
+		return applicationContext.getBean(YadaTemplateVariables.class).getVariables();
 	}
 
 	/**
@@ -474,6 +489,7 @@ public class YadaWebConfig implements WebMvcConfigurer {
 	public ViewResolver javascriptViewResolver(@Qualifier("javascriptTemplateEngine") SpringTemplateEngine javascriptTemplateEngine) {
 		ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
 		viewResolver.setTemplateEngine(javascriptTemplateEngine);
+		viewResolver.setStaticVariables(getTemplateVariables());
 		viewResolver.setCharacterEncoding("UTF-8"); // Questo è importante anche se nei tutorial non lo mettono
 		viewResolver.setOrder(5);
 		// This is needed to skip this resolver for all html files but it forces the use of .js in the view name
@@ -492,6 +508,7 @@ public class YadaWebConfig implements WebMvcConfigurer {
 	public ViewResolver xmlViewResolver(@Qualifier("xmlTemplateEngine") SpringTemplateEngine xmlTemplateEngine) {
 		ThymeleafViewResolver viewResolver = new ThymeleafViewResolver();
 		viewResolver.setTemplateEngine(xmlTemplateEngine);
+		viewResolver.setStaticVariables(getTemplateVariables());
 		viewResolver.setCharacterEncoding("UTF-8"); // Questo è importante anche se nei tutorial non lo mettono
 		viewResolver.setOrder(10);
 		// Tutti i template devono stare nel folder /xml. Se non si usa un folder specifico, questo viewResolver non viene usato
@@ -512,6 +529,7 @@ public class YadaWebConfig implements WebMvcConfigurer {
 		// ATTENTION: do not use templateEngine() here otherwise i18n won't work because the MessageSource is not going to be injected
 		viewResolver.setTemplateEngine(templateEngine);
 		// viewResolver.setTemplateEngine(templateEngine());
+		viewResolver.setStaticVariables(getTemplateVariables());
 		viewResolver.setCharacterEncoding("UTF-8");
 		viewResolver.setContentType("text/html; charset=UTF-8");
 		viewResolver.setOrder(20);

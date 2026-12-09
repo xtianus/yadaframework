@@ -24,7 +24,7 @@ The HTML page must contain the following code:
 
 [source,html]
 ----
-<div th:insert="~{${@yadaNotify.viewName} :: modal}" class="modal fade" th:classappend="|B${@config.bootstrapVersion}|" id="yada-notification" role="dialog"></div>
+<div th:insert="~{${yadaNotify.viewName} :: modal}" class="modal fade" th:classappend="|B${config.bootstrapVersion}|" id="yada-notification" role="dialog"></div>
 
 <script th:if="${YADA_NBODY!=null}" type="text/javascript">
 	yada.ready(function() {
@@ -212,7 +212,7 @@ the returned view is also used in normal requests, an ajax check can be used:
 [source,html]
 ----
 <!-- Some other html that you need goes before or after -->
-<div th:if="${@yadaWebUtil.AjaxRequest}" class="yadaResponseData"> # <1>
+<div th:if="${yadaWebUtil.AjaxRequest}" class="yadaResponseData"> # <1>
         <div th:if="${YADA_NBODY}" # <2> 
         	th:include="/yada/modalNotify :: body" th:remove="tag">
         </div>

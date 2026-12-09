@@ -83,8 +83,8 @@ Example:
 			<div th:each="galleryImage,iter : ${images}" class="yadaImageControl">
 				<div class="row yadaUploadedImages">
 					<div th:if="${galleryImage.desktopImage}" th:class="${galleryImage.mobileImage}?'col-8':'col-12'">
-						<a th:href="${@yadaFileManager.getDesktopImageUrl(galleryImage)}" target="_blank">
-							<img class="img-fluid" th:src="@{${@yadaFileManager.getDesktopImageUrl(galleryImage)}}">
+						<a th:href="${yadaFileManager.getDesktopImageUrl(galleryImage)}" target="_blank">
+							<img class="img-fluid" th:src="@{${yadaFileManager.getDesktopImageUrl(galleryImage)}}">
 						</a>
 						<div>[[${galleryImage.desktopImageDimension}]]</div>
 						
@@ -105,8 +105,8 @@ Example:
 						
 					</div>
 					<div th:if="${galleryImage.mobileImage}" th:class="${galleryImage.desktopImage}?'col-4':'col-12'">
-						<a th:href="${@yadaFileManager.getMobileImageUrl(galleryImage)}" target="_blank">
-							<img class="img-fluid" th:src="@{${@yadaFileManager.getMobileImageUrl(galleryImage)}}">
+						<a th:href="${yadaFileManager.getMobileImageUrl(galleryImage)}" target="_blank">
+							<img class="img-fluid" th:src="@{${yadaFileManager.getMobileImageUrl(galleryImage)}}">
 						</a>
 						<div>[[${galleryImage.mobileImageDimension}]]</div>
 					</div>

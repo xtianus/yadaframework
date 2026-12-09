@@ -24,7 +24,7 @@
 				<div th:unless="${newUser}">ID: [[*{id}]]</div>
 				<div th:replace="~{/yada/form/b5/boolean :: body (fieldName='userCredentials.enabled',labelKey='form.label.enabled',switch=true)}"></div>
 				<div th:replace="~{/yada/form/b5/text :: body (fieldName='userCredentials.username',labelKey='form.label.email',type='email',required=true)}"></div>
-				<div th:replace="~{/yada/form/b5/checklist :: body (fieldName='userCredentials.roles',options=${@config.roleIds},labelKey='form.label.roles',textKey='role.name.')}"></div>
+				<div th:replace="~{/yada/form/b5/checklist :: body (fieldName='userCredentials.roles',options=${config.roleIds},labelKey='form.label.roles',textKey='role.name.')}"></div>
 				<!--/* <div th:replace="/yada/form/boolean(fieldName='emailInvalid',labelKey='form.label.emailInvalid')"></div>  */-->
 				<th:block th:unless="${newUser}">
 					<div th:replace="~{/yada/form/b5/text :: body (fieldName='userCredentials.creationDate',labelKey='form.label.creationDate',type='datetime-local',disabled=true)}"></div>

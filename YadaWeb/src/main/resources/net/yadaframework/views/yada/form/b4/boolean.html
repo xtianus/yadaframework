@@ -23,7 +23,7 @@ Note: you can't set a default value using thymeleaf, must do it in the controlle
 <body th:remove="tag">
 <div class="form-group" th:fragment="field"
 	th:with="hasError=${#fields.hasErrors('__${fieldName}__')}, 
-		inputId=${id?:#ids.seq(@yadaWebUtil.getRequestMapping())}">
+		inputId=${id?:#ids.seq(yadaWebUtil.getRequestMapping())}">
 	<div class="checkbox">
 		<label th:if="${switch==null or switch!=true}" class="control-label" th:id="${inputId}+'label'">
 			<input type="checkbox" th:field="*{__${fieldName}__}" th:required="${required}" th:disabled="${disabled}" 

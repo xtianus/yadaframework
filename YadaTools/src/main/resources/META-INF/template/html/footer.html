@@ -9,13 +9,13 @@
 	<!-- 
 	<script th:src="@{/static/jquery-3.7.1.min.js}" ></script>
 	 -->
-	<script th:if="${"\$"}{!@config.developmentEnvironment}" th:src="@{/res/js/yada.min.js}"></script>
-	<script th:if="${"\$"}{@config.developmentEnvironment}" th:src="@{/yadares/js/yada.js}"></script>
-	<script th:if="${"\$"}{@config.developmentEnvironment}" th:src="@{/yadares/js/yada.ajax.js}"></script>
-	<script th:if="${"\$"}{@config.developmentEnvironment}" th:src="@{/yadares/js/yada.cookieBanner.js}"></script>
-	<script th:if="${"\$"}{@config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatables.js}"></script>
-	<script th:if="${"\$"}{@config.developmentEnvironment}" th:src="@{/yadares/js/yada.social.js}"></script>
-    <script th:src="@{|/res/js/$acronym${"\$"}{@config.min}.js|}" ></script>
+	<script th:if="${"\$"}{!config.developmentEnvironment}" th:src="@{/res/js/yada.min.js}"></script>
+	<script th:if="${"\$"}{config.developmentEnvironment}" th:src="@{/yadares/js/yada.js}"></script>
+	<script th:if="${"\$"}{config.developmentEnvironment}" th:src="@{/yadares/js/yada.ajax.js}"></script>
+	<script th:if="${"\$"}{config.developmentEnvironment}" th:src="@{/yadares/js/yada.cookieBanner.js}"></script>
+	<script th:if="${"\$"}{config.developmentEnvironment}" th:src="@{/yadares/js/yada.datatables.js}"></script>
+	<script th:if="${"\$"}{config.developmentEnvironment}" th:src="@{/yadares/js/yada.social.js}"></script>
+    <script th:src="@{|/res/js/$acronym${"\$"}{config.min}.js|}" ></script>
 	<!--/* The Bootstrap CDN can be replaced with a locally downloaded copy
 	<script th:src="@{/static/bootstrap-5.3.3/js/bootstrap.bundle.min.js}"></script>
 	*/-->
@@ -23,9 +23,9 @@
 
 	<script type="text/javascript" th:inline="javascript">
 		//<![CDATA[
-			yada.devMode = /*[[${"\$"}{@config.isDevelopmentEnvironment()}]]*/ "unset";
+			yada.devMode = /*[[${"\$"}{config.isDevelopmentEnvironment()}]]*/ "unset";
 			yada.baseUrl = /*[[@{/}]]*/ "unset";
-			yada.resourceDir = /*[[${"\$"}{@config.versionedResourceDir}]]*/ "unset";
+			yada.resourceDir = /*[[${"\$"}{config.versionedResourceDir}]]*/ "unset";
 			yada.messages.connectionError.title = /*[[#{javascript.connection.error.title}]]*/ "unset";
 			yada.messages.connectionError.message = /*[[#{javascript.connection.error.message}]]*/ "unset";
 			yada.ready(function(){
@@ -40,7 +40,7 @@
 	</script>
 
 	<!--/* Notify modal */-->
-	<div th:insert="~{${"\$"}{@yadaNotify.viewName} :: modal}" class="modal fade" th:classappend="|B${"\$"}{@config.bootstrapVersion}|" id="yada-notification" role="dialog"></div>
+	<div th:insert="~{${"\$"}{yadaNotify.viewName} :: modal}" class="modal fade" th:classappend="|B${"\$"}{config.bootstrapVersion}|" id="yada-notification" role="dialog"></div>
 
 </body>
 </html>

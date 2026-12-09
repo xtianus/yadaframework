@@ -219,11 +219,11 @@ added ones.</p>
 		&lt;input type="hidden" name="yadaGallerySlideId" th:value="${yadaGallerySlide.id}"&gt;
 		&lt;th:block th:if="${size==null}"&gt;
 			&lt;!--/* Adding a new slide: the size is from config */--&gt;
-			&lt;div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='multipartImage', label='Add slide',accept='image/*',attachedFile=*{image},required=true,size=${slideImageSize})}"&gt;&lt;/div&gt;
+			&lt;div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='multipartImage', label='Add slide',accept='image/*',attachedFile=*{image},required=true,size=${slideImageSize})}"&gt;&lt;/div&gt;
 		&lt;/th:block&gt;
 		&lt;th:block th:if="${size!=null}"&gt;
 			&lt;!--/* Editing a slide: the size is from previous choice */--&gt;
-			&lt;div th:replace="~{${@yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='multipartImage', label='Edit slide',accept='image/*',attachedFile=*{image},required=true,size=${size})}"&gt;&lt;/div&gt;
+			&lt;div th:replace="~{${yadaWebUtil.getFormFragment('fileUpload')} :: field(fieldName='multipartImage', label='Edit slide',accept='image/*',attachedFile=*{image},required=true,size=${size})}"&gt;&lt;/div&gt;
 		&lt;/th:block&gt;
 		&lt;button class="btn btn-success" type="submit" name="Save"&gt;[[*{id}!=null?'Save':'Add']] Slide&lt;/button&gt;
 	&lt;/fieldset&gt;
@@ -391,7 +391,7 @@ private YadaManagedFile validateAndUploadSlideImage(YadaGallerySlide yadaGallery
 <div id="footer">
 <div id="footer-text">
 Version 0.8.0<br>
-Last updated 2026-11-24 16:29:13 +0100
+Last updated 2026-12-09 11:21:18 +0100
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.3/highlight.min.js"></script>

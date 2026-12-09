@@ -72,7 +72,7 @@ dependencies {
 		'org.springframework:spring-webmvc:6.2.19',
 		'org.springframework:spring-core:6.2.19',
 		'org.hibernate.orm:hibernate-core:7.4.17.Final',
-		'org.thymeleaf:thymeleaf-spring6:3.1.3.RELEASE', // 3.1.4+ forbids @bean in fragment template names, e.g. ~{${@yadaNotify.viewName} :: modal}
+		'org.thymeleaf:thymeleaf-spring6:3.1.7.RELEASE',
 		'com.mysql:mysql-connector-j:26.10.0',
 		'commons-collections:commons-collections:3.2.2',
 		'org.apache.commons:commons-exec:1.6.0',
