@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: '25'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
 
       - name: Native prerequisites of the embedded MariaDB
         run: sudo apt-get update && sudo apt-get install -y libcrypt1 libsystemd0
